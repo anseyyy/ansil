@@ -1,6 +1,8 @@
 "use client";
 import React, { useState } from 'react'
 import { usePathname } from 'next/navigation'
+import { FiArrowRight } from 'react-icons/fi'
+import LazyImage from '../image/LazyImage'
 import GridLines from '../grid/GridLines'
 
 const SERVICES = [
@@ -97,11 +99,13 @@ export default function Footer() {
                             <div className="w-full h-1 bg-[#ff4b36]" />
                             
                             {/* Profile Photo */}
-                            <div className="w-full  overflow-hidden bg-black relative">
-                                <img 
-                                    src="/images/ansilheaderimage.png" 
-                                    alt="Ahamed Ansil P A" 
-                                    className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500"
+                            <div className="w-full aspect-square overflow-hidden bg-black relative">
+                                <LazyImage
+                                    src="/images/ansilheaderimage.png"
+                                    alt="Ahamed Ansil P A"
+                                    fill
+                                    sizes="(max-width: 768px) 100vw, 25vw"
+                                    className="object-cover grayscale hover:grayscale-0 transition-all duration-500"
                                 />
                             </div>
 
@@ -284,10 +288,8 @@ export default function Footer() {
                                     type="submit" 
                                     className="flex items-center gap-3 bg-black border border-white/10 hover:border-white/30 text-white font-extrabold text-[10px] uppercase tracking-widest py-4 px-8 cursor-pointer hover:bg-white hover:text-black transition-all duration-300"
                                 >
-                                    Submit on WhatsApp
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={3} stroke="currentColor" className="w-3 h-3">
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                                    </svg>
+                                    <span>Submit on WhatsApp</span>
+                                    <FiArrowRight className="w-3.5 h-3.5 shrink-0" />
                                 </button>
                             </div>
                         </form>

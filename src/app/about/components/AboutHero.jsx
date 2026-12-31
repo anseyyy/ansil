@@ -1,5 +1,8 @@
 "use client";
 import React, { useEffect } from 'react'
+import Link from 'next/link'
+import { FiArrowRight, FiDownload } from 'react-icons/fi'
+import LazyImage from '../../../components/common/image/LazyImage'
 import GridLines from '../../../components/common/grid/GridLines'
 
 const counters = [
@@ -69,11 +72,14 @@ export default function AboutHero() {
                     <div className="col-span-4 md:col-span-1 flex flex-col items-start pb-16 md:pb-0 md:sticky md:top-36 self-start">
                         <div className="w-full">
                             <div className="w-full h-[2px] bg-[#ff4b36]" />
-                            <div className="w-full overflow-hidden bg-black">
-                                <img
+                            <div className="relative w-full h-[55vh] overflow-hidden bg-black">
+                                <LazyImage
                                     src="/images/ansilheaderimage.png"
                                     alt="Ahamed Ansil P A"
-                                    className="w-full h-[55vh] object-cover object-top grayscale hover:grayscale-0 transition-all duration-700"
+                                    fill
+                                    priority
+                                    sizes="(max-width: 768px) 100vw, 25vw"
+                                    className="object-cover object-top grayscale hover:grayscale-0 transition-all duration-700"
                                 />
                             </div>
                             <div className="w-full bg-[#0a0a0a] border border-white/10 border-t-0 px-4 py-3 flex items-center justify-between">
@@ -97,15 +103,23 @@ export default function AboutHero() {
                         <p className="mt-8 text-[10px] font-bold tracking-widest text-white/40 uppercase leading-loose max-w-[260px]">
                             Crafting digital experiences that are bold, fast, and purposefully designed.
                         </p>
-                        <a
-                            href="/resume"
-                            className="mt-10 w-fit flex items-center gap-3 border border-white/10 hover:border-[#ff4b36] text-white hover:text-[#ff4b36] text-[10px] font-bold uppercase tracking-widest px-6 py-4 transition-all duration-300 group"
-                        >
-                            View Resume
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3 h-3 group-hover:translate-x-1 transition-transform">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                            </svg>
-                        </a>
+                        <div className="mt-10 flex flex-wrap items-center gap-3">
+                            <Link
+                                href="/resume"
+                                className="w-fit flex items-center gap-3 border border-white/10 hover:border-[#ff4b36] text-white hover:text-[#ff4b36] text-[10px] font-bold uppercase tracking-widest px-6 py-4 transition-all duration-300 group"
+                            >
+                                <span>View Resume</span>
+                                <FiArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                            </Link>
+                            <a
+                                href="/Ahamed_Ansil_PA_Resume.pdf"
+                                download="Ahamed_Ansil_PA_Resume.pdf"
+                                className="w-fit flex items-center gap-2.5 bg-[#ff4b36] hover:bg-[#e53e2a] text-white text-[10px] font-bold uppercase tracking-widest px-6 py-4 transition-all duration-300"
+                            >
+                                <FiDownload className="w-3.5 h-3.5" />
+                                <span>Download PDF</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>

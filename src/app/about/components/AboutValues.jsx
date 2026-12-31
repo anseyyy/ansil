@@ -15,7 +15,7 @@ const VALUES = [
     {
         index: '03',
         title: 'Motion Matters',
-        body: 'Micro-interactions and transitions are not decoration — they guide users through experiences naturally.',
+        body: 'Micro-interactions and transitions are not decoration; they guide users through experiences naturally.',
     },
     {
         index: '04',

@@ -1,23 +1,7 @@
-import React from 'react'
+"use client";
+import React, { useEffect, useRef } from 'react'
 import GridLines from '../grid/GridLines'
 
-/**
- * Reusable Banner component
- * Props:
- * - bgImage: string (path to background image in /public)
- * - bgVideo: string (path to background video in /public)
- * - bgVideoMobile: string (optional mobile-only video path in /public)
- * - className: additional container classes
- * - children: up to 4 child nodes which will be placed into 4 grid sections
- *
- * Usage:
- * <Banner bgImage="/images/hero.jpg">
- *   <div>Left column content</div>
- *   <div>Column 2</div>
- *   <div>Column 3</div>
- *   <div>Column 4</div>
- * </Banner>
- */
 function Banner({
     bgImage,
     bgVideo,
@@ -27,22 +11,48 @@ function Banner({
     style,
     fullHeight = false,
     height = null,
-    columnWidths = null, // e.g. ['30%', '30%', '20%', '20%'] or null for equal
+    columnWidths = null,
     borderColor = 'rgba(255,255,255,0.2)',
-    sectionOffsets = [], // optional per-section offsets { paddingTop: '10%' }
     bottomSlot,
 }) {
+    const sectionRef = useRef(null)
+    const desktopVideoRef = useRef(null)
+    const mobileVideoRef = useRef(null)
+
+    useEffect(() => {
+        if (!bgVideo && !bgVideoMobile) return
+        const sectionEl = sectionRef.current
+        if (!sectionEl) return
+
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                const videos = [desktopVideoRef.current, mobileVideoRef.current].filter(Boolean)
+                videos.forEach((video) => {
+                    if (entry.isIntersecting) {
+                        video.play().catch(() => {})
+                    } else {
+                        video.pause()
+                    }
+                })
+            },
+            { threshold: 0.05 }
+        )
+
+        observer.observe(sectionEl)
+        return () => observer.disconnect()
+    }, [bgVideo, bgVideoMobile])
+
     const childArray = React.Children.toArray(children).slice(0, 4)
 
     const minHeight = fullHeight ? '100vh' : height || null
 
-    // build grid-template-columns string with minmax(0, 1fr) for equal column widths
     const template = Array.isArray(columnWidths)
         ? columnWidths.join(' ')
         : 'repeat(4, minmax(0, 1fr))'
 
     return (
         <section
+            ref={sectionRef}
             className={`relative w-full overflow-hidden site-banner container-padding-x ${className}`}
             style={{ ...(minHeight ? { minHeight, height: minHeight } : {}), boxSizing: 'border-box', ...style }}
         >
@@ -55,31 +65,32 @@ function Banner({
                 />
             )}
 
-            {/* Background video (falls back to image if provided) */}
+            {/* Background video (pauses automatically when scrolled out of view) */}
             {bgVideo && (
                 <video
+                    ref={desktopVideoRef}
                     className={`banner-media ${bgVideoMobile ? 'hidden md:block' : ''}`}
                     autoPlay
                     muted
                     loop
                     playsInline
-                    preload="auto"
+                    preload="metadata"
                     aria-hidden="true"
                 >
                     <source src={bgVideo} type="video/mp4" />
-                    {/* Fallback text for very old browsers */}
                     Your browser does not support the video tag.
                 </video>
             )}
 
             {bgVideoMobile && (
                 <video
+                    ref={mobileVideoRef}
                     className="banner-media block md:hidden"
                     autoPlay
                     muted
                     loop
                     playsInline
-                    preload="auto"
+                    preload="metadata"
                     aria-hidden="true"
                 >
                     <source src={bgVideoMobile} type="video/mp4" />
@@ -101,15 +112,11 @@ function Banner({
                 >
                     {Array.from({ length: 4 }).map((_, idx) => {
                         const child = childArray[idx] ?? null
-                        const isFirst = idx === 0
-                        const isLast = idx === 3
-
-                        const offset = sectionOffsets[idx] || {}
 
                         const contentWrapperStyle = {
                             display: 'flex',
                             flexDirection: 'column',
-                            justifyContent: 'flex-end', // Aligns child vertically to bottom
+                            justifyContent: 'flex-end',
                             alignItems: 'stretch',
                             height: '100%',
                             paddingBottom: bottomSlot ? '5.5rem' : '3.5rem',

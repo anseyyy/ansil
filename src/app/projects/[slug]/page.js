@@ -1,98 +1,13 @@
 import React from 'react'
-import GridLines from '@/components/common/grid/GridLines'
-import Breadcrumb from '@/components/common/breadcrumb/Breadcrumb'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
-
-const PROJECT_DETAILS = {
-    'mobile-erp': {
-        title: 'Mobile Franchise ERP',
-        subtitle: 'Multi-Outlet Inventory & Device Repair Tracking Hub',
-        metaTitle: 'Mobile Franchise ERP — Projects / Ahamed Ansil P A',
-        metaDesc: 'Detailed showcase of the multi-outlet mobile shop inventory, repair tracker, and customer billing ERP built using MERN stack, manual coding, and vibe tools.',
-        category: 'Franchise ERP',
-        scope: 'Multi-Outlet India',
-        role: 'Full Stack Developer',
-        techStack: 'React, Next.js, Node.js, Express, MongoDB, Tailwind CSS, REST APIs',
-        workflowTools: 'VS Code, Codex, Antigravity, GitHub Copilot',
-        status: 'Under Active Dev',
-        statusPing: true,
-        image: '/images/mobile_erp_mockup.png',
-        overview: 'engineered as a robust web application for a franchise owner managing a vast network of mobile shop outlets across india. the portal delivers a unified management pipeline—combining centralized stock metrics, remote store controls, automatic client ticket credentials, secure tracking, and database slip analytics.',
-        confidentialText: 'This software is under active development. Due to confidentiality agreements and security constraints, no public preview link or repository code access is available.',
-        features: [
-            {
-                title: "Centralized Stock tracking",
-                desc: "owner portal allows real-time visibility into consolidated items. individual outlets can authenticate and add stocks independently, displaying instant dashboard reflections."
-            },
-            {
-                title: "Automated Ticket Credentials",
-                desc: "when a customer logs a phone repair request, the system auto-generates secure client login credentials (username and password) to prevent user-overhead."
-            },
-            {
-                title: "Isolated Client Tracking",
-                desc: "using strict authorization checks, customers log in to track their specific phone repair update timeline, completely isolating other corporate data."
-            },
-            {
-                title: "Payment Slip Generator",
-                desc: "completed repairs produce a download-ready billing slip with a unique slip code, immediately synchronized and stored in the database."
-            },
-            {
-                title: "Slip Search & Filter",
-                desc: "outlet managers and owners can filter database slips (daily, weekly, monthly views) or perform global queries via specific unique slip numbers."
-            },
-            {
-                title: "Franchise Outlet Manager",
-                desc: "owner dashboards include options to register new outlets, update store settings, and change branch login details with secure backend hashes."
-            }
-        ],
-        dbText: 'built with a normalized database schema in MongoDB to prevent records duplication. outlets, repairs, customers, and slips are structured into isolated collections bound by strict validation pipelines. a dedicated REST API layer handles data transmission, ensuring that authentication is verified on every request. customer-facing pages load lightweight, single-record queries based on active session tokens, safeguarding administrative stock metrics and slip reports from general client view.',
-        devWorkflow: 'this application is actively developed under a fast-paced vibe coding process combined with rigorous manual styling. AI code-agents like Antigravity, Codex, and GitHub Copilot are used inside VS Code to scaffold controllers, schema pipelines, and mock interfaces. manual code refinement focuses on optimizing query processing, security tokens, slip downloading libraries, and responsive mobile-first UI grids.'
-    },
-    'hrms': {
-        title: 'Confidential HRMS Portal',
-        subtitle: 'Internal Enterprise Resource Planner & HR Hub',
-        metaTitle: 'Confidential HRMS Portal — Projects / Ahamed Ansil P A',
-        metaDesc: 'Detailed showcase of the confidential company-wide HRMS built for an enterprise client using Next.js, MERN stack, manual design, and vibe coding.',
-        category: 'Enterprise Portal',
-        scope: 'Company-Wide',
-        role: 'Full Stack Developer',
-        techStack: 'React, Next.js, Node.js, Express, MongoDB, Tailwind CSS, GSAP, Lenis',
-        workflowTools: 'VS Code, Codex, Antigravity, GitHub Copilot',
-        status: 'Active in Production',
-        statusPing: true,
-        image: '/images/hrms_mockup.png',
-        overview: 'The HRMS portal was designed, architected, and fully implemented by me from scratch. The execution model relied on a tight iteration loop combining manual coding and vibe coding workflows.',
-        confidentialText: 'This software is a private internal portal deployed for the employees of our client company. Due to confidentiality agreements and security constraints, no public preview link or repository code access is available.',
-        features: [
-            {
-                title: "Check-in & Checkout",
-                desc: "automated attendance logging system utilizing secure geofencing and network IP constraints to ensure remote work validation."
-            },
-            {
-                title: "Timesheet Management",
-                desc: "collaborative timesheet logger enabling daily workload reporting, dynamic logs, and one-click manager approval pipelines."
-            },
-            {
-                title: "Leave Management",
-                desc: "unified request center for annual, sick, or casual leaves with balance tracking, request timelines, and automatic calendar syncing."
-            },
-            {
-                title: "Flexible Work Schedule",
-                desc: "cohesive scheduling tool supporting Work-from-Home (WFH) and Work-from-Office (WFO) application and confirmation routines."
-            },
-            {
-                title: "Payroll Calculator",
-                desc: "integrated calculation layer estimating base salaries, professional deductions, tax structures, and producing dynamic monthly slips."
-            }
-        ],
-        dbText: 'built with a MERN stack (MongoDB, Express, React, Node.js) with dynamic collections. security and data integrity are handled at the controller layer. a dedicated REST API layer handles data transmission, ensuring that authentication is verified on every request.',
-        devWorkflow: 'The HRMS portal was designed, architected, and fully implemented by me from scratch. The execution model relied on a tight iteration loop combining manual coding and vibe coding workflows. Leveraging modern workspace engines including Codex, Antigravity, and GitHub Copilot, I optimized scaffolding, utility generation, and styling routines within VS Code. While automated agents accelerated database schemas and state controllers, I manually refined the UX layout, micro-interactions, and security policies to maintain absolute design precision.'
-    }
-}
+import { FiArrowLeft, FiArrowRight, FiArrowUpRight } from 'react-icons/fi'
+import LazyImage from '@/components/common/image/LazyImage'
+import { PROJECTS, getProjectBySlug } from '@/data/projects'
 
 export async function generateMetadata({ params }) {
     const slug = (await params).slug
-    const project = PROJECT_DETAILS[slug]
+    const project = getProjectBySlug(slug)
     if (!project) return {}
     return {
         title: project.metaTitle,
@@ -101,169 +16,149 @@ export async function generateMetadata({ params }) {
 }
 
 export async function generateStaticParams() {
-    return [
-        { slug: 'mobile-erp' },
-        { slug: 'hrms' }
-    ]
+    return PROJECTS.map((project) => ({
+        slug: project.slug
+    }))
 }
 
 export default async function ProjectSlugPage({ params }) {
     const slug = (await params).slug
-    const project = PROJECT_DETAILS[slug]
+    const projectIndex = PROJECTS.findIndex((p) => p.slug === slug)
+    const project = PROJECTS[projectIndex]
 
     if (!project) {
         notFound()
     }
 
+    const nextProject = PROJECTS[(projectIndex + 1) % PROJECTS.length]
+
     return (
-        <div className="w-full min-h-screen bg-[#0a0a0a] text-white relative pt-36 pb-32">
-            {/* Grid lines background */}
-            <div className="absolute inset-y-0 left-0 right-0 pointer-events-none z-0">
-                <GridLines columns={4} borderColor="rgba(255, 255, 255, 0.05)" />
-            </div>
+        <div
+            className="w-full min-h-screen bg-[#0a0a0a] text-white pt-36 sm:pt-40"
+            style={{ fontFamily: 'var(--font-inter), var(--font-geist-sans), sans-serif' }}
+        >
+            <article className="w-full container-padding-x pt-4 md:pt-8 pb-24 md:pb-28">
+                {/* Back navigation */}
+                <Link
+                    href="/projects"
+                    className="inline-flex items-center gap-2 text-sm text-white/50 hover:text-[#ff4b36] transition-colors mb-5"
+                >
+                    <FiArrowLeft className="w-4 h-4 shrink-0" />
+                    <span>All projects</span>
+                </Link>
 
-            {/* Corner accent bracket */}
-            <div className="absolute top-36 right-0 pointer-events-none z-10 flex flex-col items-end pr-8 gap-1 select-none">
-                <div className="w-16 h-px bg-[#ff4b36] opacity-60" />
-                <div className="w-px h-16 bg-[#ff4b36] opacity-60 self-end" />
-            </div>
+                {/* Hero Title & Lead Summary */}
+                <div className="max-w-[850px] mb-10 md:mb-14">
+                    <h1
+                        className="text-[clamp(2.5rem,6.5vw,5rem)] font-semibold tracking-[-0.045em] leading-[1.05] text-white mt-1 mb-5"
+                        style={{ fontFamily: 'var(--font-instrument-sans), var(--font-geist-sans), sans-serif' }}
+                    >
+                        {project.title}
+                    </h1>
+                    <p className="max-w-[700px] text-base sm:text-lg md:text-[19px] leading-[1.6] text-white/60">
+                        {project.summary}
+                    </p>
+                </div>
 
-            {/* Main Content Layout */}
-            <div className="relative z-10 container-padding-x w-full grid grid-cols-4 gap-8 md:gap-12">
-                
-                {/* Left Column: Project Metadata Card (Spans 1 Column) */}
-                <div className="col-span-4 md:col-span-1 flex flex-col gap-8 md:sticky md:top-36 self-start select-none">
-                    {/* Breadcrumbs */}
-                    <Breadcrumb path={[{ label: 'Projects', href: '/projects' }, { label: project.title }]} className="mb-4" />
-                    <div className="flex flex-col gap-2">
-                        <span className="text-[8px] font-mono text-[#ff4b36] uppercase tracking-widest">/ Project Category</span>
-                        <h4 className="text-[11px] font-extrabold uppercase tracking-widest text-white">{project.category}</h4>
+                {/* 4-Column Horizontal Metadata Strip */}
+                <dl className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10 border-t border-white/10 pt-6">
+                    <div>
+                        <dt className="text-xs font-mono font-medium uppercase tracking-[0.08em] text-[#ff4b36] mb-1.5">
+                            Year
+                        </dt>
+                        <dd className="text-sm sm:text-base text-white">
+                            {project.year}
+                        </dd>
                     </div>
-
-                    <div className="flex flex-col gap-2">
-                        <span className="text-[8px] font-mono text-[#ff4b36] uppercase tracking-widest">/ Scope</span>
-                        <h4 className="text-[11px] font-extrabold uppercase tracking-widest text-white">{project.scope}</h4>
+                    <div>
+                        <dt className="text-xs font-mono font-medium uppercase tracking-[0.08em] text-[#ff4b36] mb-1.5">
+                            Role
+                        </dt>
+                        <dd className="text-sm sm:text-base text-white">
+                            {project.role}
+                        </dd>
                     </div>
-
-                    <div className="flex flex-col gap-2">
-                        <span className="text-[8px] font-mono text-[#ff4b36] uppercase tracking-widest">/ Role</span>
-                        <h4 className="text-[11px] font-extrabold uppercase tracking-widest text-white">{project.role}</h4>
+                    <div>
+                        <dt className="text-xs font-mono font-medium uppercase tracking-[0.08em] text-[#ff4b36] mb-1.5">
+                            Client
+                        </dt>
+                        <dd className="text-sm sm:text-base text-white">
+                            {project.client}
+                        </dd>
                     </div>
-
-                    <div className="flex flex-col gap-2">
-                        <span className="text-[8px] font-mono text-[#ff4b36] uppercase tracking-widest">/ Tech Stack</span>
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-white/60 leading-relaxed">
-                            {project.techStack}
-                        </div>
+                    <div>
+                        <dt className="text-xs font-mono font-medium uppercase tracking-[0.08em] text-[#ff4b36] mb-1.5">
+                            Stack
+                        </dt>
+                        <dd className="text-sm sm:text-base text-white">
+                            {project.stack}
+                        </dd>
                     </div>
+                </dl>
 
-                    <div className="flex flex-col gap-2">
-                        <span className="text-[8px] font-mono text-[#ff4b36] uppercase tracking-widest">/ Workflow Tools</span>
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-white/60 leading-relaxed">
-                            {project.workflowTools}
-                        </div>
-                    </div>
-
-                    <div className="flex flex-col gap-2 border-t border-white/10 pt-6">
-                        <span className="text-[8px] font-mono text-white/30 uppercase tracking-widest">Development Stage</span>
-                        <div className="flex items-center gap-2">
-                            {project.statusPing && <span className="w-1.5 h-1.5 bg-[#ff4b36] rounded-full animate-pulse" />}
-                            <span className="text-[9px] font-bold uppercase tracking-widest text-white">{project.status}</span>
+                {/* Full-Width Hero Mockup Image (clean single-image fill) */}
+                <div className={`relative w-full aspect-[4/3] sm:aspect-[16/10] rounded-[20px] md:rounded-[28px] overflow-hidden border border-white/10 shadow-2xl ${project.surfaceBg || 'bg-[#121212]'}`}>
+                    <div className={`relative w-full h-full ${project.containImage ? 'p-4 sm:p-8' : ''}`}>
+                        <div className="relative w-full h-full">
+                            <LazyImage
+                                key={project.image}
+                                src={project.image}
+                                alt={`${project.title} mockup`}
+                                fill
+                                priority
+                                sizes="(max-width: 768px) 100vw, 1200px"
+                                skeletonClassName={project.containImage ? 'bg-black/[0.04]' : 'bg-[#161616]'}
+                                className={`object-center ${project.containImage ? 'object-contain' : 'object-cover'}`}
+                            />
                         </div>
                     </div>
                 </div>
 
-                {/* Right Column: Case Study Details (Spans 3 Columns) */}
-                <div className="col-span-4 md:col-span-3 flex flex-col gap-12 pt-2">
-                    
-                    {/* Title Header */}
-                    <div className="flex flex-col gap-4">
-                        <h1 className="text-3xl md:text-5xl font-black uppercase tracking-tighter leading-none">
-                            {project.title}
-                        </h1>
-                        <p className="text-xs md:text-sm font-extrabold text-[#ff4b36] uppercase tracking-widest font-mono">
-                            {project.subtitle}
-                        </p>
-                    </div>
+                {/* Centered Editorial Body Sections */}
+                <div className="max-w-[680px] mx-auto my-12 md:my-20 grid gap-12">
+                    {project.sections.map((section) => (
+                        <section key={section.heading}>
+                            <h2
+                                className="text-[28px] sm:text-[34px] md:text-[40px] font-semibold tracking-[-0.035em] leading-[1.12] text-white"
+                                style={{ fontFamily: 'var(--font-instrument-sans), var(--font-geist-sans), sans-serif' }}
+                            >
+                                {section.heading}
+                            </h2>
+                            <p className="mt-4 text-base leading-[1.7] text-white/75">
+                                {section.body}
+                            </p>
+                        </section>
+                    ))}
 
-                    {/* Divider line */}
-                    <div className="w-full h-px bg-white/10" />
-
-                    {/* Macbook Showcase Mockup */}
-                    <div className="w-full border border-white/10 p-2 bg-[#121212] relative group overflow-hidden">
-                        {/* Red Accent Top Border */}
-                        <div className="absolute top-0 left-0 w-full h-[2px] bg-[#ff4b36]" />
-                        <img 
-                            src={project.image} 
-                            alt={`${project.title} Macbook Mockup`} 
-                            className="w-full h-auto object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-500"
-                        />
-                    </div>
-
-                    {/* Project Overview */}
-                    <div className="flex flex-col gap-6">
-                        <h2 className="text-[11px] font-black uppercase tracking-widest text-white flex items-center gap-2 select-none">
-                            <span className="w-1.5 h-1.5 bg-[#ff4b36]" />
-                            Project Overview
-                        </h2>
-                        <p className="text-[10px] text-white/60 lowercase leading-relaxed font-medium">
-                            {project.overview}
-                        </p>
-                    </div>
-
-                    {/* Confidential Project Banner */}
-                    <div className="w-full border border-[#ff4b36]/30 bg-[#ff4b36]/5 p-6 flex flex-col gap-2 select-none">
-                        <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#ff4b36] flex items-center gap-2">
-                            ⚠️ Confidential Enterprise System
-                        </span>
-                        <p className="text-[10px] text-white/70 lowercase leading-relaxed">
-                            {project.confidentialText}
-                        </p>
-                    </div>
-
-                    {/* Key System Features */}
-                    <div className="flex flex-col gap-8">
-                        <h2 className="text-[11px] font-black uppercase tracking-widest text-white flex items-center gap-2">
-                            <span className="w-1.5 h-1.5 bg-[#ff4b36]" />
-                            System Features
-                        </h2>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            {project.features.map((feat, idx) => (
-                                <div key={idx} className="border-l-2 border-[#ff4b36] pl-4 py-1.5 flex flex-col gap-2">
-                                    <h4 className="text-xs font-black uppercase tracking-wider text-white">{feat.title}</h4>
-                                    <p className="text-[10px] text-white/50 lowercase leading-relaxed font-medium">{feat.desc}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* DB & Schema Pipeline */}
-                    <div className="flex flex-col gap-6 border-t border-white/10 pt-10">
-                        <h2 className="text-[11px] font-black uppercase tracking-widest text-white flex items-center gap-2 select-none">
-                            <span className="w-1.5 h-1.5 bg-[#ff4b36]" />
-                            Database & API Architecture
-                        </h2>
-                        
-                        <div className="flex flex-col gap-4 text-[10px] text-white/60 leading-relaxed lowercase font-medium">
-                            <p>{project.dbText}</p>
-                        </div>
-                    </div>
-
-                    {/* Development & Vibe Coding Workflow */}
-                    <div className="flex flex-col gap-6 border-t border-white/10 pt-10">
-                        <h2 className="text-[11px] font-black uppercase tracking-widest text-white flex items-center gap-2 select-none">
-                            <span className="w-1.5 h-1.5 bg-[#ff4b36]" />
-                            Development Workflow
-                        </h2>
-                        
-                        <div className="flex flex-col gap-4 text-[10px] text-white/60 leading-relaxed lowercase font-medium">
-                            <p>{project.devWorkflow}</p>
-                        </div>
-                    </div>
-
+                    {/* Full-Width Pill Primary CTA Button in Brand Accent */}
+                    <a
+                        href="#contact"
+                        className="w-full min-h-[48px] px-7 py-3 rounded-full bg-[#ff4b36] hover:bg-[#e53e2a] text-white text-xs sm:text-sm font-bold uppercase tracking-widest leading-normal inline-flex items-center justify-center gap-2.5 transition-all duration-200 hover:-translate-y-0.5"
+                    >
+                        <span>Discuss a project</span>
+                        <FiArrowRight className="w-4 h-4 shrink-0" />
+                    </a>
                 </div>
-            </div>
+
+                {/* Next Case Study Navigation */}
+                <div className="pt-12 border-t border-white/10">
+                    <p className="text-xs font-mono font-medium uppercase tracking-[0.08em] text-[#ff4b36]">
+                        Next case study
+                    </p>
+                    <Link
+                        href={`/projects/${nextProject.slug}`}
+                        className="group inline-flex items-center gap-3 mt-4"
+                    >
+                        <h2
+                            className="text-[28px] sm:text-[34px] md:text-[40px] font-semibold tracking-[-0.035em] leading-[1.12] text-white group-hover:text-[#ff4b36] transition-colors"
+                            style={{ fontFamily: 'var(--font-instrument-sans), var(--font-geist-sans), sans-serif' }}
+                        >
+                            {nextProject.title}
+                        </h2>
+                        <FiArrowUpRight className="w-7 h-7 sm:w-8 sm:h-8 md:w-10 md:h-10 shrink-0 text-white group-hover:text-[#ff4b36] transition-all duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" />
+                    </Link>
+                </div>
+            </article>
         </div>
     )
 }
